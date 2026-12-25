@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="description" content="METROPOLIS — design, build and run a living 3D city." />
+    <title>METROPOLIS — City Builder &amp; Simulator</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpath d='M6 27V13l7-4v18zm9 0V5l5 3v19zm7 0V15l4 2v10z' fill='%23ffbe55'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Non-blocking: offline play falls back to system fonts. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" media="print" onload="this.media='all'" />
+    <style>
+      html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1220; }
+      #viewport { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #ui-root { position: absolute; inset: 0; pointer-events: none; }
+      #boot-screen {
+        position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+        background: radial-gradient(120% 90% at 50% 100%, #2a2340 0%, #111c33 45%, #070d19 100%);
+        font-family: Manrope, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #e9f0fb;
+        transition: opacity 0.5s;
+      }
+      #boot-screen::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 24vh; opacity: 0.55;
+        background: #050a14;
+        clip-path: polygon(0 100%,0 62%,4% 62%,4% 40%,9% 40%,9% 70%,13% 70%,13% 22%,17% 12%,21% 22%,21% 66%,27% 66%,27% 48%,33% 48%,33% 76%,39% 76%,39% 34%,43% 34%,43% 8%,47% 8%,47% 58%,54% 58%,54% 72%,60% 72%,60% 28%,65% 28%,65% 64%,71% 64%,71% 44%,76% 36%,81% 44%,81% 68%,86% 68%,86% 18%,91% 18%,91% 56%,96% 56%,96% 74%,100% 74%,100% 100%);
+      }
+      .boot-card { position: relative; z-index: 1; text-align: center; padding: 34px 44px; width: min(440px, 82vw); border: 1px solid rgba(150, 185, 240, 0.18); border-radius: 20px; background: rgba(12, 20, 34, 0.75); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+      .boot-logo { font-size: clamp(30px, 5vw, 42px); font-weight: 800; letter-spacing: 0.16em; background: linear-gradient(90deg, #ffd184, #ff9d42 45%, #4fd8eb); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .boot-tag { margin-top: 4px; font-size: 12.5px; color: #92a3bf; }
+      .boot-progress { margin: 26px 0 10px; height: 5px; border-radius: 5px; background: rgba(148, 180, 230, 0.16); overflow: hidden; }
+      #boot-bar { display: block; height: 100%; width: 12%; border-radius: 5px; background: linear-gradient(90deg, #ffbe55, #4fd8eb); transition: width 0.35s ease; }
+      .boot-status { font-size: 12px; color: #c4d1e6; }
+      #boot-screen.hidden, #boot-screen.done { opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="viewport" aria-label="METROPOLIS 3D city view" tabindex="-1"></canvas>
+      <div id="ui-root"></div>
+      <div id="boot-screen">
+        <div class="boot-card">
+          <div class="boot-logo">METROPOLIS</div>
+          <div class="boot-tag">Ultimate City Builder &amp; Realistic City Simulator</div>
+          <div class="boot-progress" aria-hidden="true"><span id="boot-bar"></span></div>
+          <div class="boot-status" id="boot-status" role="status">Founding your city…</div>
+        </div>
+      </div>
+    </div>
+    <noscript>METROPOLIS needs JavaScript and WebGL2.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
