@@ -5,7 +5,7 @@ import type { ToolController } from '../tools/ToolController';
 
 export type DashboardId = 'economy' | 'government' | 'services' | 'utilities' | 'transport' | 'stats';
 export type FlyoutId = 'select' | 'terrain' | 'road' | 'zone' | 'district' | 'build' | 'services' | 'utilities' | 'transit' | 'decor' | 'overlays' | 'engineering';
-export type ModalTab = 'graphics' | 'gameplay' | 'saves' | 'help' | 'newgame';
+export type ModalTab = 'graphics' | 'gameplay' | 'saves' | 'help' | 'newgame' | 'account';
 
 export interface Ui {
   deps: UiDependencies;

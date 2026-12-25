@@ -1,3 +1,4 @@
+import { account } from '../cloud';
 import type { CameraMode, TimeSpeed, WeatherKind } from '../core/types';
 import { btn, h, segmented, setText, View } from './dom';
 import { gameClock, money, num, signedMoney, titleCase, settlementTier } from './format';
@@ -121,6 +122,15 @@ export function createTopbar(ui: Ui, onPerf: () => void): View {
     if (document.activeElement !== cam) cam.value = camera.mode;
   });
 
+  const user = btn('', () => ui.openModal('account'), { icon: 'user', tip: 'Sign in', kind: 'ghost', class: 'account-btn' });
+  v.bind(() => {
+    const tip = account.player ? `Account: ${account.player.displayName}` : 'Sign in';
+    if (user.getAttribute('data-tip') === tip) return;
+    user.setAttribute('data-tip', tip);
+    user.setAttribute('aria-label', tip);
+    user.classList.toggle('signed-in', !!account.player);
+  });
+
   const block = (cls: string, label: string, ...children: (Node | string)[]) =>
     h('div', `tb-block ${cls}`, h('label', null, label), ...children);
 
@@ -141,6 +151,7 @@ export function createTopbar(ui: Ui, onPerf: () => void): View {
       btn('', () => ui.report(game.redo()), { icon: 'redo', tip: 'Redo (Ctrl+Y)', kind: 'ghost' }),
       cam,
       fps,
+      user,
       btn('', () => ui.openModal('saves'), { icon: 'menu', tip: 'Menu: save, load, new city, settings, help', kind: 'ghost' }),
     ),
   );

@@ -1,7 +1,9 @@
 /** HUD composition root. */
 import '../styles.css';
+import { account } from '../cloud';
 import type { UiDependencies, UiHandle } from '../core/contracts';
 import type { CommandResult, OverlayMode, TimeSpeed } from '../core/types';
+import { createAccountPanel } from './account';
 import { DESIGNER_TOOLS, ToolController, type ToolId } from '../tools/ToolController';
 import { designerPanel } from './designer';
 import { OVERLAYS, type DashboardId, type FlyoutId, type ModalTab, type Ui } from './context';
@@ -21,11 +23,13 @@ const PREFS_KEY = 'metropolis.ui.v1';
 
 interface Prefs {
   welcomed: boolean;
+  /** Chose "Play as guest", so the sign-in screen stays away. */
+  guest: boolean;
   inspectorOpen: boolean;
 }
 
 function loadPrefs(): Prefs {
-  const base: Prefs = { welcomed: false, inspectorOpen: window.innerWidth >= 1400 };
+  const base: Prefs = { welcomed: false, guest: false, inspectorOpen: window.innerWidth >= 1400 };
   try {
     return { ...base, ...(JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as Partial<Prefs>) };
   } catch {
@@ -89,13 +93,14 @@ export function createUI(deps: UiDependencies): UiHandle {
   let modalTab: ModalTab | null = null;
   let modalView: View | null = null;
   let modalReturnFocus: HTMLElement | null = null;
+  let gateOpen = false;
   let perfView: View | null = null;
   const fpsSamples: number[] = [];
   let dirty = true;
 
   const tools = new ToolController(canvas, game, camera, {
     toast: (text, kind) => toasts.show(text, kind),
-    isBlocked: () => modalTab !== null || camera.isPointerLocked(),
+    isBlocked: () => modalTab !== null || gateOpen || camera.isPointerLocked(),
   });
   // The tunnel tool turns the underground view on, and off again when you leave it.
   let autoUnderground = false;
@@ -112,11 +117,12 @@ export function createUI(deps: UiDependencies): UiHandle {
   const drawerEl = h('aside', { class: 'drawer glass' });
   const optionsEl = h('div', 'options-host');
   const modalEl = h('div', 'modal-backdrop');
+  const gateEl = h('div', 'modal-backdrop gate');
   const perfEl = h('div', 'perf-host');
   const welcomeEl = h('div', 'welcome-host');
   let dismissWelcome = () => welcomeEl.replaceChildren();
   const legendEl = h('div', 'overlay-legend glass');
-  flyoutEl.hidden = modalEl.hidden = legendEl.hidden = true;
+  flyoutEl.hidden = modalEl.hidden = gateEl.hidden = legendEl.hidden = true;
 
   const ui: Ui = {
     deps, game, camera, tools,
@@ -204,9 +210,9 @@ export function createUI(deps: UiDependencies): UiHandle {
     if (e.target === modalEl) ui.openModal(null);
   });
   // Keep Tab focus inside the dialog.
-  modalEl.addEventListener('keydown', (e) => {
+  const trapFocus = (host: HTMLElement) => host.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
-    const items = [...modalEl.querySelectorAll<HTMLElement>('button, input, select, textarea')].filter((x) => x.offsetParent !== null);
+    const items = [...host.querySelectorAll<HTMLElement>('button, input, select, textarea')].filter((x) => x.offsetParent !== null);
     if (!items.length) return;
     const first = items[0];
     const last = items[items.length - 1];
@@ -218,6 +224,8 @@ export function createUI(deps: UiDependencies): UiHandle {
       first.focus();
     }
   });
+  trapFocus(modalEl);
+  trapFocus(gateEl);
 
   /* ---------- tool rail ---------- */
   const railButtons: { entry: RailEntry; el: HTMLButtonElement }[] = [];
@@ -338,9 +346,43 @@ export function createUI(deps: UiDependencies): UiHandle {
     ));
   }
 
+  /** Start screen: sign in, create an account or play as a guest. The clock waits behind it. */
+  function showGate(): void {
+    if (gateOpen) return;
+    gateOpen = true;
+    const wasPaused = game.getState().time.paused;
+    game.setPaused(true);
+    const close = () => {
+      off();
+      gateOpen = false;
+      gateEl.hidden = true;
+      gateEl.replaceChildren();
+      game.setPaused(wasPaused);
+    };
+    const panel = createAccountPanel(ui, {
+      onGuest: () => {
+        prefs.guest = true;
+        savePrefs();
+        close();
+      },
+    });
+    const off = account.onChange(() => {
+      if (!account.player || account.needsNewPassword) return;
+      close();
+      toasts.show(`Welcome, ${account.player.displayName}. Your cloud saves are in the Account menu.`, 'success');
+    });
+    gateEl.replaceChildren(h('div', { class: 'modal glass gate-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sign in to Metropolis' },
+      h('p', 'gate-logo', 'METROPOLIS'), h('div', 'modal-body', panel.el)));
+    gateEl.hidden = false;
+    gateEl.querySelector('input')?.focus();
+  }
+  void account.start().then(() => {
+    if (account.needsNewPassword || (!account.player && !prefs.guest)) showGate();
+  });
+
   const topbar = createTopbar(ui, togglePerf);
   const minimap = createMinimap(ui);
-  hud.append(topbar.el, rail, flyoutEl, drawerEl, optionsEl, legendEl, minimap.el, perfEl, welcomeEl, toasts.el, modalEl);
+  hud.append(topbar.el, rail, flyoutEl, drawerEl, optionsEl, legendEl, minimap.el, perfEl, welcomeEl, toasts.el, modalEl, gateEl);
   const removeTooltips = installTooltips(hud);
   if (!prefs.welcomed) showWelcome();
 
@@ -351,6 +393,10 @@ export function createUI(deps: UiDependencies): UiHandle {
       || (el.tagName === 'INPUT' && !['checkbox', 'range', 'color', 'file'].includes((el as HTMLInputElement).type));
     const mod = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
+    if (gateOpen) {
+      if (mod && key === 's') e.preventDefault();
+      return;
+    }
     if (mod && key === 's') {
       e.preventDefault();
       if (!e.repeat) ui.report(game.saveGame());
@@ -485,7 +531,7 @@ export function createUI(deps: UiDependencies): UiHandle {
         optionsView.sync();
       }
     },
-    getPreview: () => (modalTab ? [] : tools.getPreview()),
+    getPreview: () => (modalTab || gateOpen ? [] : tools.getPreview()),
     getOverlay: () => ui.overlay,
     getSelection: () => tools.getSelection(),
     getUndergroundView: () => ui.underground,

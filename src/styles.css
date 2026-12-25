@@ -64,11 +64,12 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 .btn.primary:hover { box-shadow: 0 4px 20px rgba(255, 176, 60, 0.42); }
 .btn.danger { color: #ffc0ca; border-color: rgba(251, 113, 133, 0.42); background: rgba(251, 113, 133, 0.1); }
 .btn.armed { background: var(--bad); color: #24060c; border-color: var(--bad); }
+.btn:disabled { opacity: 0.5; cursor: default; }
 .btn.ghost { background: transparent; border-color: transparent; padding: 5px 7px; }
 .btn.ghost:hover { background: var(--raise-2); }
 .hud :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-.hud input[type='text'], .hud input[type='number'], .hud input[type='search'], .hud select, .hud textarea {
+.hud input[type='text'], .hud input[type='number'], .hud input[type='search'], .hud input[type='email'], .hud input[type='password'], .hud select, .hud textarea {
   width: 100%; min-height: 30px; padding: 5px 9px; background: rgba(3, 9, 20, 0.55); border: 1px solid var(--line);
   border-radius: var(--radius-s); pointer-events: auto; user-select: text;
 }
@@ -256,6 +257,29 @@ html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 .modal-body .toggle { grid-template-columns: 1fr auto; }
 .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; margin: 0; align-items: center; }
 .shortcuts dd { margin: 0; color: #c4d1e6; }
+
+/* ---------- account ---------- */
+.account, .account-form { display: flex; flex-direction: column; gap: 12px; }
+.account-form { width: 100%; max-width: 380px; margin: 0 auto; }
+.account-form h2 { font-size: 19px; }
+.account-form .muted { font-size: 12.5px; }
+.account-field { display: flex; flex-direction: column; gap: 4px; }
+.account-field > span { font-weight: 600; }
+.account-field small, .account-password small { color: var(--muted); }
+.hud .account-form input { min-height: 38px; padding: 8px 11px; font-size: 14px; }
+.hud .account-form .account-code { font: 700 20px var(--display); letter-spacing: 0.2em; text-align: center; }
+.account-form .btn.primary { min-height: 38px; font-size: 14px; }
+.account-password { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px; }
+.account-password .btn { min-height: 38px; min-width: 52px; }
+.account-password small { grid-column: 1 / -1; }
+.account-error { color: var(--bad); font-weight: 600; }
+.account-error:empty { display: none; }
+.account-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; }
+.btn.link { color: var(--cyan); font-variant-numeric: tabular-nums; }
+.account-btn.signed-in { color: var(--amber); }
+.gate { background: rgba(3, 7, 16, 0.72); z-index: 25; }
+.gate-card { width: min(440px, calc(100% - 32px)); }
+.gate-logo { padding: 22px 18px 4px; text-align: center; font: 800 26px var(--display); letter-spacing: 0.16em; color: var(--amber); }
 
 @keyframes slide-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes rise { from { opacity: 0; translate: 0 10px; } }

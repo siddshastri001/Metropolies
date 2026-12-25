@@ -192,6 +192,13 @@ async function main() {
   console.log('\n— Boot & rendering —');
   await openClean();
 
+  await check('Start screen offers sign-in and "Play as guest" opens the game', async () => {
+    const gate = page.locator('.gate');
+    await gate.getByRole('heading', { name: 'Sign in' }).waitFor();
+    await gate.getByRole('button', { name: 'Play as guest' }).click();
+    await gate.waitFor({ state: 'hidden' });
+  });
+
   await check('WebGL2 context is active and renderer is reporting stats', async () => {
     const info = await page.evaluate(() => {
       const m = window.__METROPOLIS__;

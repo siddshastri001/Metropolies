@@ -7,6 +7,7 @@ import type { GameMode, MapPreset } from '../core/types';
 import { SCENARIO_DEFS } from '../sim/municipal/catalog';
 import { deleteSaveSlot, listSaveSlots } from '../world/save';
 import { TERRAIN_PRESETS } from '../world/terrain';
+import { createAccountPanel } from './account';
 import { btn, confirmBtn, h, section, select, slider, toggle, View } from './dom';
 import { money, num, titleCase } from './format';
 import type { ModalTab, Ui } from './context';
@@ -17,7 +18,7 @@ const MODE_LABELS: Record<GameMode, string> = {
 };
 
 export const MODAL_TABS: [ModalTab, string][] = [
-  ['saves', 'Save & load'], ['newgame', 'New city'], ['graphics', 'Graphics'], ['gameplay', 'Gameplay'], ['help', 'Controls'],
+  ['account', 'Account'], ['saves', 'Save & load'], ['newgame', 'New city'], ['graphics', 'Graphics'], ['gameplay', 'Gameplay'], ['help', 'Controls'],
 ];
 
 export const SHORTCUTS: [string, string][] = [
@@ -268,6 +269,7 @@ export function buildModal(ui: Ui, tab: ModalTab): View {
   if (tab === 'graphics') graphics(ui, v);
   else if (tab === 'gameplay') gameplay(ui, v);
   else if (tab === 'saves') saves(ui, v);
+  else if (tab === 'account') v.add(createAccountPanel(ui, { onLoaded: () => ui.openModal(null) }).el);
   else if (tab === 'newgame') newGame(ui, v);
   else v.add(helpContent());
   return v;
